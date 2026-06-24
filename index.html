@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026广东高考 · 志愿分析生成器</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:#f8f9fc;color:#2d3436;line-height:1.7}
+  .hero{background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);color:#fff;padding:50px 20px 40px;text-align:center}
+  .hero h1{font-size:28px}
+  .hero p{font-size:14px;opacity:.7;margin-top:4px}
+  .container{max-width:960px;margin:0 auto;padding:0 20px}
+  
+  .form-card{background:#fff;border-radius:14px;padding:28px 24px;margin:-30px auto 30px;max-width:560px;box-shadow:0 8px 30px rgba(0,0,0,.1);position:relative;z-index:10}
+  .form-card h2{font-size:18px;margin-bottom:16px;text-align:center;color:#1a1a2e}
+  .form-group{margin-bottom:14px}
+  .form-group label{display:block;font-size:14px;font-weight:600;margin-bottom:4px;color:#1a1a2e}
+  .form-group input,.form-group select{width:100%;padding:12px;border:2px solid #e0e0e0;border-radius:10px;font-size:16px;background:#fff;transition:border-color .2s}
+  .form-group input:focus,.form-group select:focus{outline:none;border-color:#e94560}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hint{font-size:12px;color:#636e72;margin-top:4px}
+  .btn{width:100%;padding:14px;background:linear-gradient(135deg,#e94560,#d63031);color:#fff;border:none;border-radius:10px;font-size:17px;font-weight:700;cursor:pointer}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(233,69,96,.3)}
+  
+  section{padding:30px 0}
+  section h2{font-size:22px;color:#1a1a2e;margin-bottom:16px;padding-bottom:8px;border-bottom:3px solid #e94560;display:inline-block}
+  section h3{font-size:16px;margin:16px 0 10px;color:#1a1a2e}
+  
+  .card{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.04);border:1px solid #e0e0e0}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+  .stat-card{background:#fff;border-radius:12px;padding:16px;text-align:center;border:1px solid #e0e0e0}
+  .stat-card .num{font-size:28px;font-weight:700}
+  .stat-card .label{font-size:13px;color:#636e72;margin-top:4px}
+  
+  .highlight{background:rgba(233,69,96,.06);border-radius:8px;padding:16px 20px;border-left:3px solid #e94560;margin:14px 0}
+  .highlight.success{border-left-color:#00b894;background:rgba(0,184,148,.06)}
+  
+  .table-wrap{overflow-x:auto;margin:12px 0;border-radius:10px;border:1px solid #e0e0e0}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:400px}
+  th,td{padding:8px 12px;text-align:left;border-bottom:1px solid #e0e0e0}
+  th{background:#f0f4ff;font-weight:600;color:#1a1a2e;font-size:12px}
+  tr:hover{background:#f8f9ff}
+  
+  .tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600}
+  .tag-c{background:#ffe0e0;color:#d63031}
+  .tag-w{background:#e0f0ff;color:#0984e3}
+  .tag-b{background:#e0f8e0;color:#00b894}
+  .tag-z{background:#fff3e0;color:#e17055}
+  
+  .strategy-box{border-left:4px solid;padding:14px 18px;margin:10px 0;border-radius:0 10px 10px 0}
+  .strategy-box.c{border-color:#d63031;background:#fff5f5}
+  .strategy-box.w{border-color:#0984e3;background:#f0f7ff}
+  .strategy-box.b{border-color:#00b894;background:#f0fff8}
+  
+  .loading{text-align:center;padding:40px;display:none}
+  .spinner{width:40px;height:40px;border:4px solid #e0e0e0;border-top-color:#e94560;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  
+  .fade-in{animation:fadeInUp .5s ease forwards;opacity:0}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  
+  footer{text-align:center;padding:24px;font-size:12px;color:#636e72;border-top:1px solid #e0e0e0;margin-top:20px}
+  
+  @media(max-width:640px){
+    .hero h1{font-size:22px}
+    .form-row{grid-template-columns:1fr}
+    .form-card{margin:-20px 12px 20px;padding:20px}
+    .card-grid{grid-template-columns:repeat(2,1fr)}
+    table{font-size:12px}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🎯 2026 广东高考 · 志愿分析生成器</h1>
+  <p>输入分数 → 自动生成个性化志愿方案</p>
+</div>
+
+<div class="form-card">
+  <h2>📝 输入你的成绩</h2>
+  <div class="form-row">
+    <div class="form-group">
+      <label>总分</label>
+      <input type="number" id="score" placeholder="400" min="0" max="900">
+    </div>
+    <div class="form-group">
+      <label>科类</label>
+      <select id="category">
+        <option value="history">历史类</option>
+        <option value="science">物理类</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-group">
+    <label>全省排位（选填）</label>
+    <input type="number" id="rank" placeholder="不填也能分析，填了更准" min="1">
+    <div class="hint">🪄 不填排位自动估算</div>
+  </div>
+  <button class="btn" onclick="generateAnalysis()">✨ 生成我的志愿分析</button>
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p style="color:#636e72">分析中...</p>
+  </div>
+</div>
+
+<div class="container" id="results"></div>
+
+<footer>
+  <p>数据基于 2026 年广东省教育考试院官方分数线</p>
+  <p>学校推荐位次为 2025 年数据参考 | 🖋️ 雪 制作</p>
+</footer>
+
+<script>
+// ===== 2026 分数线 =====
+var LINES = {
+  history: { special: 546, bachelor: 440, college: 200 },
+  science: { special: 539, bachelor: 425, college: 200 }
+};
+
+// ===== 学校数据 =====
+var SCHOOLS = {
+  history: [
+    {n:'中山大学',l:'广州',r:1400,t:'985/211',d:'广东第一',g:'参考'},
+    {n:'华南理工大学',l:'广州',r:2300,t:'985/211',d:'工科强',g:'参考'},
+    {n:'暨南大学',l:'广州',r:3500,t:'211',d:'新闻经管强',g:'参考'},
+    {n:'华南师范大学',l:'广州',r:5500,t:'211',d:'211师范',g:'参考'},
+    {n:'广东外语外贸大学',l:'广州',r:21000,t:'省重点',d:'外语、经管、法学',g:'冲'},
+    {n:'广州大学',l:'广州',r:23000,t:'省重点',d:'师范、文学、经管',g:'冲'},
+    {n:'江西财经大学',l:'南昌',r:23000,t:'省重点',d:'财经老八校',g:'冲'},
+    {n:'福建师范大学',l:'福州',r:23500,t:'省重点',d:'师范强校',g:'冲'},
+    {n:'广东财经大学',l:'广州',r:25000,t:'省重点',d:'会计、金融、法学',g:'稳'},
+    {n:'广东工业大学',l:'广州',r:25000,t:'省重点',d:'经管、文学',g:'稳'},
+    {n:'浙江传媒学院',l:'杭州',r:24000,t:'省属',d:'传媒强校',g:'稳'},
+    {n:'山东财经大学',l:'济南',r:27000,t:'省重点',d:'财经老校',g:'稳'},
+    {n:'广东技术师范大学',l:'广州',r:27000,t:'省属',d:'师范',g:'稳'},
+    {n:'佛山大学',l:'佛山',r:27500,t:'省属',d:'文科类',g:'稳'},
+    {n:'东莞理工学院',l:'东莞',r:27000,t:'省属',d:'经管、文学',g:'稳'},
+    {n:'湖南工商大学',l:'长沙',r:27500,t:'省属',d:'长沙城市好',g:'稳'},
+    {n:'广东第二师范学院',l:'广州',r:28000,t:'省属',d:'师范类',g:'稳'},
+    {n:'成都大学',l:'成都',r:27000,t:'省属',d:'综合类',g:'稳'},
+    {n:'五邑大学',l:'江门',r:29000,t:'公办',d:'经管、文学',g:'保'},
+    {n:'广东海洋大学',l:'湛江',r:29000,t:'省重点',d:'省属重点',g:'保'},
+    {n:'仲恺农业工程学院',l:'广州',r:30000,t:'公办',d:'经管，广州海珠',g:'保'},
+    {n:'广西师范大学',l:'桂林',r:29000,t:'公办',d:'性价比高',g:'保'},
+    {n:'重庆工商大学',l:'重庆',r:30000,t:'公办',d:'直辖市',g:'保'},
+    {n:'云南财经大学',l:'昆明',r:30000,t:'公办',d:'气候好',g:'保'},
+    {n:'惠州学院',l:'惠州',r:31000,t:'公办',d:'珠三角公办',g:'保'},
+    {n:'湖北师范大学',l:'黄石',r:31000,t:'公办',d:'师范',g:'保'},
+    {n:'岭南师范学院',l:'湛江',r:33000,t:'公办',d:'百年师范',g:'保'},
+    {n:'肇庆学院',l:'肇庆',r:34000,t:'公办',d:'珠三角',g:'保'},
+    {n:'珠海科技学院',l:'珠海',r:33000,t:'民办',d:'民办头部',g:'保'},
+    {n:'韶关学院',l:'韶关',r:35000,t:'公办',d:'省属',g:'保'},
+    {n:'嘉应学院',l:'梅州',r:37000,t:'公办',d:'省属',g:'保'},
+  ]
+};
+
+function estimateRank(score, cat) {
+  var anchors = cat === 'history' 
+    ? [{s:650,r:3000},{s:600,r:8000},{s:570,r:15000},{s:LINES.history.special,r:22315},{s:530,r:30000},{s:500,r:45000},{s:470,r:60000},{s:LINES.history.bachelor,r:95000},{s:420,r:110000},{s:350,r:155000},{s:250,r:210000},{s:200,r:240000}]
+    : [{s:670,r:2000},{s:620,r:10000},{s:LINES.science.special,r:35000},{s:520,r:55000},{s:480,r:75000},{s:LINES.science.bachelor,r:105000},{s:400,r:130000},{s:350,r:170000},{s:250,r:240000},{s:200,r:270000}];
+  if (score >= anchors[0].s) return anchors[0].r;
+  if (score <= anchors[anchors.length-1].s) return anchors[anchors.length-1].r;
+  for (var i = 0; i < anchors.length - 1; i++) {
+    if (score <= anchors[i].s && score >= anchors[i+1].s) {
+      var t = (score - anchors[i].s) / (anchors[i+1].s - anchors[i].s);
+      return Math.round(anchors[i].r + t * (anchors[i+1].r - anchors[i].r));
+    }
+  }
+  return anchors[anchors.length-1].r;
+}
+
+function generateAnalysis() {
+  var score = parseInt(document.getElementById('score').value);
+  var cat = document.getElementById('category').value;
+  var rankInput = document.getElementById('rank').value;
+  var loading = document.getElementById('loading');
+  var results = document.getElementById('results');
+
+  if (!score || score < 0 || score > 900) { alert('请输入有效分数'); return; }
+
+  loading.style.display = 'block';
+  results.style.display = 'none';
+
+  setTimeout(function() {
+    var rank = rankInput ? parseInt(rankInput) : estimateRank(score, cat);
+    loading.style.display = 'none';
+    results.style.display = 'block';
+    
+    var html = renderResults(score, rank, cat);
+    results.innerHTML = html;
+    results.scrollIntoView({behavior:'smooth',block:'start'});
+  }, 500);
+}
+
+function renderResults(score, rank, cat) {
+  var lines = LINES[cat];
+  var schools = SCHOOLS[cat] || [];
+  var catLabel = cat === 'history' ? '历史类' : '物理类';
+  
+  // Determine position
+  var status, statusColor, statusDetail, isBachelor = score >= lines.bachelor;
+  if (score >= lines.special) {
+    status = score === lines.special ? '🎯 踩线特控' : '✅ 超特控线';
+    statusColor = '#e94560';
+    statusDetail = score === lines.special ? '你的分数正好是特控线' : '超出特控线 ' + (score - lines.special) + ' 分';
+  } else if (score >= lines.bachelor) {
+    status = '📘 本科批次';
+    statusColor = '#0984e3';
+    statusDetail = '超出本科线 ' + (score - lines.bachelor) + ' 分，低于特控线 ' + (lines.special - score) + ' 分';
+  } else {
+    status = '📗 专科批次';
+    statusColor = '#00b894';
+    statusDetail = '低于本科线 ' + (lines.bachelor - score) + ' 分，超出专科线 ' + (score - lines.college) + ' 分';
+  }
+
+  var html = '';
+  
+  // Dashboard
+  html += '<div class="fade-in"><h2>📊 成绩分析</h2><div class="card-grid">';
+  html += '<div class="stat-card"><div class="num" style="color:'+statusColor+'">'+score+'</div><div class="label">总分</div></div>';
+  html += '<div class="stat-card"><div class="num" style="color:#f5a623">'+rank.toLocaleString()+'</div><div class="label">全省排位</div></div>';
+  html += '<div class="stat-card"><div class="num" style="color:'+statusColor+'">'+status+'</div><div class="label">'+catLabel+'</div></div>';
+  html += '<div class="stat-card"><div class="num" style="color:#0984e3">'+(isBachelor ? '✅ 本科批' : '📗 专科批')+'</div><div class="label">录取批次</div></div>';
+  html += '</div></div>';
+
+  // Score comparison
+  html += '<div class="fade-in card"><h3>📋 2026 分数线对比</h3><div class="table-wrap"><table><thead><tr><th>批次</th><th>分数线</th><th>你的分数</th><th>差距</th></tr></thead><tbody>';
+  html += '<tr><td>🎯 特控线</td><td>'+lines.special+'</td><td><strong>'+score+'</strong></td><td style="color:'+(score>=lines.special?'#00b894':'#e94560')+'">'+(score>=lines.special?'+':'')+(score-lines.special)+'</td></tr>';
+  html += '<tr><td>📘 本科线</td><td>'+lines.bachelor+'</td><td><strong>'+score+'</strong></td><td style="color:'+(score>=lines.bachelor?'#00b894':'#e94560')+'">'+(score>=lines.bachelor?'+':'')+(score-lines.bachelor)+'</td></tr>';
+  html += '<tr><td>📗 专科线</td><td>'+lines.college+'</td><td><strong>'+score+'</strong></td><td style="color:#00b894">+'+(score-lines.college)+'</td></tr>';
+  html += '</tbody></table></div><div class="highlight">'+statusDetail+'</div></div>';
+
+  // Strategy
+  html += '<div class="fade-in"><h2>🎯 志愿策略</h2><div class="card">';
+  if (isBachelor) {
+    html += '<div class="strategy-box c"><h4>🚀 冲（15个）</h4><ul><li>位次比你高5%-15%的学校</li><li>大胆尝试，录了血赚</li></ul></div>';
+    html += '<div class="strategy-box w"><h4>🎯 稳（15个）</h4><ul><li>位次与你相当的学校</li><li>最可能录取的区间，认真选</li></ul></div>';
+    html += '<div class="strategy-box b"><h4>🛡️ 保（15个）</h4><ul><li>位次比你低10%-30%的学校</li><li>确定能上，防止滑档</li></ul></div>';
+  } else {
+    html += '<p>低于本科线，建议：</p><div class="strategy-box c"><h4>🅰 本科征集志愿</h4><p>关注7月下旬补录</p></div>';
+    html += '<div class="strategy-box w"><h4>🅱 3+2专本贯通</h4><p>专科3年+本科2年，拿本科文凭</p></div>';
+    html += '<div class="strategy-box b"><h4>🅲 优质专科+专升本</h4><p>选双高院校，大三考专升本</p></div>';
+  }
+  html += '</div></div>';
+
+  // School recommendations
+  if (schools.length > 0) {
+    var margin = Math.round(rank * 0.15);
+    var chong = schools.filter(function(s){return s.r < rank && s.r >= rank - margin && s.g !== '参考'});
+    var wen = schools.filter(function(s){return s.r >= rank && s.r <= rank + margin * 1.5 && s.g !== '参考'});
+    var bao = schools.filter(function(s){return s.r > rank + margin * 1.2 && s.g !== '参考'});
+
+    html += '<div class="fade-in"><h2>🏛️ 推荐院校</h2><div class="highlight success">基于位次 <strong>'+rank.toLocaleString()+'</strong> 匹配（参考2025年数据）</div>';
+
+    if (chong.length > 0) {
+      html += '<h3>🚀 冲刺（'+Math.min(chong.length,15)+'所）</h3><div class="table-wrap"><table><thead><tr><th>院校</th><th>地点</th><th>参考位次</th><th>梯度</th></tr></thead><tbody>';
+      for (var i = 0; i < Math.min(chong.length,15); i++) {
+        html += '<tr><td>'+chong[i].n+'</td><td>'+chong[i].l+'</td><td>'+chong[i].r.toLocaleString()+'</td><td><span class="tag tag-c">🚀冲</span></td></tr>';
+      }
+      html += '</tbody></table></div>';
+    }
+
+    if (wen.length > 0) {
+      html += '<h3>🎯 稳妥（'+Math.min(wen.length,15)+'所）</h3><div class="table-wrap"><table><thead><tr><th>院校</th><th>地点</th><th>参考位次</th><th>梯度</th></tr></thead><tbody>';
+      for (var i = 0; i < Math.min(wen.length,15); i++) {
+        html += '<tr><td>'+wen[i].n+'</td><td>'+wen[i].l+'</td><td>'+wen[i].r.toLocaleString()+'</td><td><span class="tag tag-w">🎯稳</span></td></tr>';
+      }
+      html += '</tbody></table></div>';
+    }
+
+    if (bao.length > 0) {
+      html += '<h3>🛡️ 保底（'+Math.min(bao.length,15)+'所）</h3><div class="table-wrap"><table><thead><tr><th>院校</th><th>地点</th><th>参考位次</th><th>梯度</th></tr></thead><tbody>';
+      for (var i = 0; i < Math.min(bao.length,15); i++) {
+        html += '<tr><td>'+bao[i].n+'</td><td>'+bao[i].l+'</td><td>'+bao[i].r.toLocaleString()+'</td><td><span class="tag tag-b">🛡️保</span></td></tr>';
+      }
+      html += '</tbody></table></div>';
+    }
+
+    html += '</div>';
+  }
+
+  // Professional advice
+  html += '<div class="fade-in"><h2>📚 专业建议</h2><div class="card"><div class="table-wrap"><table><thead><tr><th>专业类</th><th>推荐专业</th><th>就业方向</th></tr></thead><tbody>';
+  html += '<tr><td>师范类 🏆</td><td>汉语言文学、教育学、思政</td><td>教师、公务员</td></tr>';
+  html += '<tr><td>财经类 🏆</td><td>会计学、财务管理、金融</td><td>银行、企业财务</td></tr>';
+  html += '<tr><td>法学类</td><td>法学</td><td>律师、公务员</td></tr>';
+  html += '<tr><td>外语类</td><td>英语、商务英语</td><td>翻译、外贸</td></tr>';
+  html += '<tr><td>新闻传播类</td><td>新闻学、网络与新媒体</td><td>媒体、互联网运营</td></tr>';
+  html += '</tbody></table></div><div class="highlight success"><strong>💡 策略：</strong>学校 > 城市 > 专业。够不上王牌专业可先进校再转专业。</div></div></div>';
+
+  return html;
+}
+</script>
+
+</body>
+</html>
